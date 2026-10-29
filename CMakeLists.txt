@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.16)
 project(moveit_collision_matrix_updater)
 
 # Default to C++17
@@ -28,15 +28,15 @@ target_include_directories(
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
          $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(
+target_link_libraries(
   moveit_collision_matrix_updater
-  rclcpp
-  std_msgs
-  moveit_core
-  srdfdom
-  urdf
-  moveit_setup_framework
-  moveit_setup_srdf_plugins)
+  rclcpp::rclcpp
+  ${std_msgs_TARGETS}
+  ${moveit_core_TARGETS}
+  srdfdom::srdfdom
+  urdf::urdf
+  ${moveit_setup_framework_TARGETS}
+  ${moveit_setup_srdf_plugins_TARGETS})
 
 install(TARGETS moveit_collision_matrix_updater DESTINATION lib/${PROJECT_NAME})
 
