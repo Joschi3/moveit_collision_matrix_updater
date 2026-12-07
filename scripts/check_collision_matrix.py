@@ -19,8 +19,7 @@ Procedure:
  1. Resolve URDF and SRDF package paths via ament_index_python.
  2. Generate temporary URDF if input is .xacro.
  3. Run the C++ collision updater N times (default 3), optionally in parallel:
-      ros2 run moveit_collision_matrix_updater moveit_collision_matrix_updater \
-          <urdf> <srdf_in> <num_samples> 0.95 <srdf_out>
+      moveit_collision_matrix_updater <urdf> <srdf_in> <num_samples> 0.95 <srdf_out>
  4. Compute the intersection of all runs' <disable_collisions> pairs. A pair
     is kept only if it appears in every run; the emitted reason is the most
     common reason across runs (ties broken lexicographically). This
@@ -43,7 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 
 
 # ---------------------------------------------------------------------------
@@ -173,11 +172,14 @@ def run_collision_updater(
     num_samples: int,
     named_poses: str | None = None,
 ) -> tuple[str, str]:
+    executable = (
+        Path(get_package_prefix("moveit_collision_matrix_updater"))
+        / "lib"
+        / "moveit_collision_matrix_updater"
+        / "moveit_collision_matrix_updater"
+    )
     cmd = [
-        "ros2",
-        "run",
-        "moveit_collision_matrix_updater",
-        "moveit_collision_matrix_updater",
+        str(executable),
         str(urdf_path),
         str(srdf_in),
         str(num_samples),
